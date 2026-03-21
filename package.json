@@ -1,0 +1,11 @@
+{
+  "name": "automata-visualizer",
+  "version": "1.0.0",
+  "description": "Interactive automata theory visualizer",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "serve": "^14.0.0"
+  }
+}

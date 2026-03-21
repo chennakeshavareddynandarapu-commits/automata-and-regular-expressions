@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automata Theory Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body class="dark-mode">
+    <div class="glass-bg"></div>
+
+    <!-- Home Menu Page -->
+    <section id="menu-page" class="view">
+        <div class="container hero">
+            <h1 class="gradient-text hero-title">Automata Visualizer</h1>
+            <p class="subtitle">Interactive tools for theory of computation</p>
+
+            <div class="menu-grid">
+                <div class="menu-card card" onclick="app.showConversion('nfa-dfa')">
+                    <div class="card-icon">🎯</div>
+                    <h3>NFA to DFA</h3>
+                    <p>Convert Non-deterministic Finite Automata to Deterministic Finite Automata using Subset
+                        Construction.</p>
+                    <button class="btn primary">Explore</button>
+                </div>
+
+                <div class="menu-card card" onclick="app.showConversion('enfa-nfa')">
+                    <div class="card-icon">⚡</div>
+                    <h3>ε-NFA to NFA</h3>
+                    <p>Remove epsilon transitions from NFA by computing epsilon closures and equivalent transitions.</p>
+                    <button class="btn accent">Explore</button>
+                </div>
+
+                <div class="menu-card card" onclick="app.showConversion('regex-nfa')">
+                    <div class="card-icon">📐</div>
+                    <h3>Regex to NFA</h3>
+                    <p>Convert Regular Expressions to NFA using Thompson's Construction Algorithm.</p>
+                    <button class="btn primary"
+                        style="background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);">Explore</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conversion Page -->
+    <section id="conversion-page" class="view hidden">
+        <header>
+            <div class="container head-nav">
+                <button id="backToMenu" class="btn outline">← Back to Menu</button>
+                <div class="title-group">
+                    <h1 class="gradient-text small-h1" id="convTitle">NFA to DFA</h1>
+                    <p class="subtitle" id="convSubtitle">Subset Construction Algorithm Visualizer</p>
+                </div>
+                <div style="width: 100px;"></div> <!-- Spacer -->
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="controls-panel card">
+                <div class="panel-header">
+                    <h2 id="inputHeaderTitle">Input Automata</h2>
+                    <div class="actions">
+                        <button id="loadExample" class="btn secondary">Load Example</button>
+                        <button id="clearAll" class="btn outline">Clear</button>
+                    </div>
+                </div>
+
+                <div id="automata-inputs">
+                    <div class="input-groups">
+                        <div class="input-group">
+                            <label for="states">States (comma separated)</label>
+                            <input type="text" id="states" placeholder="e.g. q0, q1, q2" value="q0, q1, q2">
+                        </div>
+                        <div class="input-group">
+                            <label for="alphabet">Alphabet (comma separated)</label>
+                            <input type="text" id="alphabet" placeholder="e.g. 0, 1" value="0, 1">
+                        </div>
+                        <div class="input-group">
+                            <label for="startState">Start State</label>
+                            <input type="text" id="startState" placeholder="e.g. q0" value="q0">
+                        </div>
+                        <div class="input-group">
+                            <label for="finalStates">Final States</label>
+                            <input type="text" id="finalStates" placeholder="e.g. q2" value="q2">
+                        </div>
+                    </div>
+
+                    <div class="transitions-group">
+                        <label>Transitions (format: state,symbol,nextState)</label>
+                        <textarea id="transitions" rows="4"
+                            placeholder="q0,0,q0&#10;q0,0,q1&#10;q0,1,q0&#10;q1,1,q2&#10;q2,0,q2">q0,0,q0
+q0,0,q1
+q0,1,q0
+q1,1,q2
+q2,0,q2</textarea>
+                        <small>Use 'ε' or 'e' for epsilon transitions.</small>
+                    </div>
+                </div>
+
+                <div id="regex-inputs" class="hidden">
+                    <div class="input-group full-width">
+                        <label for="regex">Regular Expression</label>
+                        <input type="text" id="regex" placeholder="e.g. (a|b)*abb" value="(a|b)*abb">
+                        <small>Supported operators: | (OR), * (Kleene Star), . (Concatenation, optional), ()
+                            (Grouping)</small>
+                    </div>
+                </div>
+
+                <div class="primary-actions">
+                    <button id="visualizeInput" class="btn primary pulse">Visualize Input</button>
+                    <button id="startConversion" class="btn accent" disabled>Start Conversion</button>
+                </div>
+            </section>
+
+            <section class="visualization-area">
+                <div class="viz-container">
+                    <div class="viz-card card" id="inputCard">
+                        <h3 id="inputTitle">ε-NFA (Input)</h3>
+                        <div id="input-cy" class="cy-container"></div>
+                    </div>
+                    <div class="viz-card card" id="outputCard">
+                        <h3 id="outputTitle">DFA (Transformed)</h3>
+                        <div id="output-cy" class="cy-container"></div>
+                        <div class="viz-overlay" id="vizOverlay">
+                            <p>Click "Start Conversion" to begin</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="algorithm-steps card">
+                    <div class="steps-header">
+                        <h3>Logic & Steps</h3>
+                        <div class="step-controls">
+                            <button id="prevStep" class="btn-icon" title="Previous Step" disabled>
+                                <svg viewBox="0 0 24 24" width="24" height="24">
+                                    <path fill="currentColor" d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+                                </svg>
+                            </button>
+                            <button id="playPause" class="btn-icon" title="Play/Pause" disabled>
+                                <svg id="playIcon" viewBox="0 0 24 24" width="24" height="24">
+                                    <path fill="currentColor" d="M8 5v14l11-7z" />
+                                </svg>
+                            </button>
+                            <button id="nextStep" class="btn-icon" title="Next Step" disabled>
+                                <svg viewBox="0 0 24 24" width="24" height="24">
+                                    <path fill="currentColor" d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+                                </svg>
+                            </button>
+                            <button id="fastForward" class="btn-icon" title="Skip to End" disabled>
+                                <svg viewBox="0 0 24 24" width="24" height="24">
+                                    <path fill="currentColor" d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="stepsList" class="steps-content">
+                        <p class="empty-msg">Initialize input to see algorithm steps here.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Automata Visualizer. Built with &hearts; for CS Students.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
