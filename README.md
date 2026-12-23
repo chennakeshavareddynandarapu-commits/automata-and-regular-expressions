@@ -22,7 +22,7 @@ An interactive, web-based tool for students and developers to visualize and unde
 
 - `index.html`: Main interface and application shell.
 - `style.css`: The "Glass UI" design system and dark theme styles.
-- `script.js`: Core automata engines, algorithm logic, and graph orchestration.
+- `script.js`: Core automata engines,algorithm logic,and graph orchestration.
 - `package.json`: Project configuration and dependency management.
 
 ## 🏁 Getting Started
