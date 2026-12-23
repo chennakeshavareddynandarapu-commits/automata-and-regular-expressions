@@ -8,12 +8,12 @@ An interactive, web-based tool for students and developers to visualize and unde
 - **ε-NFA to NFA Conversion**: Demonstrates the removal of epsilon transitions by computing **Epsilon Closures** and determining equivalent direct transitions.
 - **Regex to NFA Conversion**: Uses **Thompson's Construction Algorithm** to convert regular expressions (supporting `|`, `*`, and concatenation) into equivalent NFAs.
 - **Step-by-Step Visualization**: Manually step through each logic transition or watch the process unfold with "Play/Pause" controls.
-- **Interactive Graphs**: High-quality graph rendering using **Cytoscape.js** for states (Q), transitions (δ), and final states (F).
-- **Modern UI**: A sleek, "glassmorphism" dark theme with festive feedback (confetti) upon algorithm completion.
+- **Interactive Graphs**: High-quality graph rendering using **Cytoscape.js** for states(Q),transitions(δ) and final states(F).
+- **Modern UI**: A sleek,"glassmorphism" dark theme with festive feedback (confetti) upon algorithm completion.
 
 ## 🛠️ Technology Stack
 
-- **Core**: Vanilla HTML5, CSS3, and modern ES6+ JavaScript.
+- **Core**: Vanilla HTML5,CSS3,and modern ES6+ JavaScript.
 - **Visualization**: [Cytoscape.js](https://js.cytoscape.org/) for interactive state-transition diagrams.
 - **Effects**: [Canvas Confetti](https://www.npmjs.com/package/canvas-confetti) for celebratory UI polish.
 - **Fonts**: Google Fonts (Inter & Outfit).
